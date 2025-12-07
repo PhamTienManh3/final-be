@@ -6,7 +6,6 @@ import TeacherPositionModel from "../src/models/teacherPosition.models.js";
 
 dotenv.config();
 
-// Vietnamese names for random generation
 const firstNames = [
   "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ", "Đặng",
   "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Đào", "Mai", "Đinh", "Lâm"
@@ -23,7 +22,6 @@ const lastNames = [
   "Thiện", "Toàn", "Trung", "Tú", "Việt", "Tuấn", "Huy", "Đạt", "Phát", "Lộc"
 ];
 
-// Teacher positions data
 const teacherPositionsData = [
   { name: "Giảng viên", code: "GV", des: "Giảng viên giảng dạy tại trường" },
   { name: "Giáo sư", code: "GS", des: "Giáo sư - Học hàm cao nhất trong giáo dục đại học" },
@@ -42,7 +40,6 @@ const teacherPositionsData = [
   { name: "Hiệu trưởng", code: "HT", des: "Hiệu trưởng - Lãnh đạo cao nhất của trường" }
 ];
 
-// Helper functions
 function getRandomElement(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -91,7 +88,6 @@ function generateRandomIdentity() {
 }
 
 function generateRandomDOB() {
-  // Age between 25 and 65
   const year = 1960 + Math.floor(Math.random() * 35);
   const month = Math.floor(Math.random() * 12);
   const day = Math.floor(Math.random() * 28) + 1;
@@ -99,7 +95,6 @@ function generateRandomDOB() {
 }
 
 function generateRandomStartDate() {
-  // Start date between 2010 and 2023
   const year = 2010 + Math.floor(Math.random() * 14);
   const month = Math.floor(Math.random() * 12);
   const day = Math.floor(Math.random() * 28) + 1;
@@ -136,39 +131,33 @@ function generateRandomDegrees() {
 
 async function seedDatabase() {
   try {
-    // Connect to MongoDB
     const mongoUrl = process.env.MONGODB_URL || "mongodb://localhost:27017/teacher_management";
     console.log("🔄 Đang kết nối tới MongoDB...");
     await mongoose.connect(mongoUrl);
     console.log("✅ Đã kết nối MongoDB thành công!");
 
-    // Clear existing data
     console.log("\n🔄 Xóa dữ liệu cũ...");
     await TeacherModel.deleteMany({});
     await TeacherPositionModel.deleteMany({});
     await UserModel.deleteMany({ role: "TEACHER" });
     console.log("✅ Đã xóa dữ liệu cũ!");
 
-    // Insert 15 teacher positions
+
     console.log("\n🔄 Đang thêm 15 chức vụ giáo viên...");
     const insertedPositions = await TeacherPositionModel.insertMany(teacherPositionsData);
     console.log(`✅ Đã thêm ${insertedPositions.length} chức vụ giáo viên!`);
     
-    // Display inserted positions
     console.log("\n📋 Danh sách chức vụ:");
     insertedPositions.forEach((pos, index) => {
       console.log(`   ${index + 1}. ${pos.name} (${pos.code})`);
     });
 
-    // Insert 50 teachers
     console.log("\n🔄 Đang thêm 50 giáo viên...");
     const teachers = [];
 
     for (let i = 1; i <= 50; i++) {
-      // Generate random Vietnamese name
       const name = `${getRandomElement(firstNames)} ${getRandomElement(middleNames)} ${getRandomElement(lastNames)}`;
       
-      // Create user first
       const userData = {
         name,
         email: generateRandomEmail(name, i),
@@ -182,15 +171,13 @@ async function seedDatabase() {
 
       const user = await UserModel.create(userData);
 
-      // Randomly assign 1-3 positions to each teacher
       const numPositions = Math.floor(Math.random() * 3) + 1;
       const randomPositions = getRandomElements(insertedPositions, numPositions);
       const positionIds = randomPositions.map(pos => pos._id);
 
-      // Create teacher
       const teacherData = {
         userId: user._id,
-        isActive: Math.random() > 0.1, // 90% active
+        isActive: Math.random() > 0.1,
         isDeleted: false,
         startDate: generateRandomStartDate(),
         teacherPositionsId: positionIds,
@@ -200,7 +187,6 @@ async function seedDatabase() {
       const teacher = await TeacherModel.create(teacherData);
       teachers.push({ user, teacher, positions: randomPositions });
 
-      // Progress indicator
       if (i % 10 === 0) {
         console.log(`   Đã thêm ${i}/50 giáo viên...`);
       }
@@ -208,7 +194,6 @@ async function seedDatabase() {
 
     console.log(`✅ Đã thêm ${teachers.length} giáo viên!`);
 
-    // Display summary
     console.log("\n📊 Tổng kết:");
     console.log(`   - Chức vụ giáo viên: ${insertedPositions.length}`);
     console.log(`   - Giáo viên: ${teachers.length}`);
@@ -233,5 +218,4 @@ async function seedDatabase() {
   }
 }
 
-// Run the seed function
 seedDatabase();

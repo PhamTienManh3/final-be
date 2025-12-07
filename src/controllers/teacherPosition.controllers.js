@@ -1,7 +1,7 @@
 import TeacherPositionModel from "../models/teacherPosition.models.js";
 
 const teacherPositionController = {
-  // GET /teacher-positions - List all positions
+
   list: async (req, res) => {
     try {
       const positions = await TeacherPositionModel.find({ isDeleted: false })
@@ -19,19 +19,16 @@ const teacherPositionController = {
     }
   },
 
-  // POST /teacher-positions - Create new position
   create: async (req, res) => {
     try {
       const { code, name, des } = req.body;
 
-      // Validate required fields
       if (!code || !name) {
         return res.status(400).json({
           message: "Mã và tên vị trí công tác là bắt buộc",
         });
       }
 
-      // Check if code already exists
       const existingPosition = await TeacherPositionModel.findOne({ code });
       if (existingPosition) {
         return res.status(400).json({

@@ -27,6 +27,7 @@ const teacherSchema = new mongoose.Schema(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: collection.TeacherPosition,
+        required: true
       },
     ],
 
